@@ -1,6 +1,8 @@
+import { pool } from "./db/pool";
 import { connectRabbit } from "./messaging/rabbit";
 import { setupTopology } from "./messaging/topology";
 import { startConsumer } from "./consumer";
+import { startRelay } from "./outbox/relay";
 
 async function main() {
   const { connection, channel } = await connectRabbit();
@@ -10,12 +12,15 @@ async function main() {
   await channel.prefetch(10);
 
   await startConsumer(channel);
+  const stopRelay = startRelay(channel);
   console.log("inventory-worker waiting for events");
 
   const shutdown = async () => {
     console.log("shutting down");
+    stopRelay();
     await channel.close();
     await connection.close();
+    await pool.end();
     process.exit(0);
   };
 
