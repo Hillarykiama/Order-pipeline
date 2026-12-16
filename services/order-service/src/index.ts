@@ -1,11 +1,7 @@
-import { createEvent } from "@op/events";
+import { createApp } from "./app";
 
-const event = createEvent("order.created", {
-  orderId: "test-123",
-  customerId: "cust-1",
-  items: [{ sku: "SKU-1", quantity: 2 }],
-  totalAmount: 5000,
-  currency: "KES",
+const port = Number(process.env.PORT ?? 3000);
+
+createApp().listen(port, () => {
+  console.log(`order-service listening on ${port}`);
 });
-
-console.log(event);
