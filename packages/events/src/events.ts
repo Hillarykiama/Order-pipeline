@@ -31,19 +31,18 @@ export type InventoryReserved = EventEnvelope<
 
 export type InventoryFailed = EventEnvelope<
   "inventory.failed",
-  { orderId: string; reason: string }
+  { orderId: string; customerId: string; reason: string }
 >;
 
 export type PaymentSucceeded = EventEnvelope<
   "payment.succeeded",
-  { orderId: string; paymentId: string }
+  { orderId: string; customerId: string; paymentId: string }
 >;
 
 export type PaymentFailed = EventEnvelope<
   "payment.failed",
-  { orderId: string; reason: string }
+  { orderId: string; customerId: string; reason: string }
 >;
-
 export type OrderEvent =
   | OrderCreated
   | InventoryReserved

@@ -71,9 +71,9 @@ export async function handleOrderCreated(event: OrderCreated) {
       if (!(err instanceof InsufficientStock)) throw err;
       // Undo any partial reservation, but keep the dedupe row.
       await client.query("ROLLBACK TO SAVEPOINT reserve");
-      outcome = createEvent(
+            outcome = createEvent(
         "inventory.failed",
-        { orderId, reason: err.message },
+        { orderId, customerId: event.data.customerId, reason: err.message },
         event.correlationId
       );
     }

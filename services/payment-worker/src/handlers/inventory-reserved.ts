@@ -42,9 +42,9 @@ export async function handleInventoryReserved(event: InventoryReserved) {
          VALUES ($1, $2, $3, $4, 'SUCCEEDED')`,
         [result.paymentId, orderId, totalAmount, currency]
       );
-      outcome = createEvent(
+           outcome = createEvent(
         "payment.succeeded",
-        { orderId, paymentId: result.paymentId },
+        { orderId, customerId, paymentId: result.paymentId },
         event.correlationId
       );
     } else {
@@ -53,9 +53,9 @@ export async function handleInventoryReserved(event: InventoryReserved) {
          VALUES ($1, $2, $3, $4, 'FAILED', $5)`,
         [randomUUID(), orderId, totalAmount, currency, result.reason]
       );
-      outcome = createEvent(
+           outcome = createEvent(
         "payment.failed",
-        { orderId, reason: result.reason },
+        { orderId, customerId, reason: result.reason },
         event.correlationId
       );
     }
