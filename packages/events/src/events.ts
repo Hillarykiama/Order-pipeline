@@ -21,7 +21,12 @@ export type OrderCreated = EventEnvelope<
 
 export type InventoryReserved = EventEnvelope<
   "inventory.reserved",
-  { orderId: string }
+  {
+    orderId: string;
+    customerId: string;
+    totalAmount: number;
+    currency: string;
+  }
 >;
 
 export type InventoryFailed = EventEnvelope<

@@ -57,7 +57,16 @@ export async function handleOrderCreated(event: OrderCreated) {
         );
       }
       await client.query("RELEASE SAVEPOINT reserve");
-      outcome = createEvent("inventory.reserved", { orderId }, event.correlationId);
+      outcome = createEvent(
+  "inventory.reserved",
+  {
+    orderId,
+    customerId: event.data.customerId,
+    totalAmount: event.data.totalAmount,
+    currency: event.data.currency,
+  },
+  event.correlationId
+);
     } catch (err) {
       if (!(err instanceof InsufficientStock)) throw err;
       // Undo any partial reservation, but keep the dedupe row.
