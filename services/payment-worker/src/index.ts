@@ -1,0 +1,32 @@
+import { pool } from "./db/pool";
+import { connectRabbit } from "./messaging/rabbit";
+import { setupTopology } from "./messaging/topology";
+import { startConsumer } from "./consumer";
+import { startRelay } from "./outbox/relay";
+
+async function main() {
+  const { connection, channel } = await connectRabbit();
+  await setupTopology(channel);
+  await channel.prefetch(10);
+
+  await startConsumer(channel);
+  const stopRelay = startRelay(channel);
+  console.log("payment-worker waiting for events");
+
+  const shutdown = async () => {
+    console.log("shutting down");
+    stopRelay();
+    await channel.close();
+    await connection.close();
+    await pool.end();
+    process.exit(0);
+  };
+
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
+
+main().catch((err) => {
+  console.error("failed to start", err);
+  process.exit(1);
+});
