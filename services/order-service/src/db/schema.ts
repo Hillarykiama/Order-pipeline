@@ -22,4 +22,9 @@ CREATE TABLE IF NOT EXISTS outbox (
 CREATE INDEX IF NOT EXISTS outbox_unpublished_idx
   ON outbox (created_at)
   WHERE published_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS processed_messages (
+  message_id    UUID PRIMARY KEY,
+  processed_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 `;
