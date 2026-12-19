@@ -19,7 +19,12 @@ function totalsBySku(items: { sku: string; quantity: number }[]) {
 
 export async function handleOrderCreated(event: OrderCreated) {
   const { orderId, items } = event.data;
-  const needed = totalsBySku(items);
+    const needed = totalsBySku(items);
+
+  // Test hook: simulate an internal failure (for example the database being down).
+  if (event.data.customerId.startsWith("crash")) {
+    throw new Error("simulated inventory failure");
+  }
 
   const client = await pool.connect();
   try {
